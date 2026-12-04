@@ -4570,9 +4570,10 @@ fn rebuilt() -> bool {
 /// (None), the terminal, the store, the poller and the first paint.
 /// gluon calls it to start the calendar tab, with `paint` false: gluon
 /// draws Home first and calls repaint() when the calendar tab shows.
-/// `tock --agenda [DAYS]`: the events from now to DAYS ahead, one a line.
-/// It reads the store without the lock, so it works while tock or gluon
-/// has it open, and it writes nothing.
+/// `tock --agenda [DAYS]`: the events from now to DAYS ahead, one a line;
+/// a negative DAYS gives the days before now. It reads the store without
+/// the lock, so it works while tock or gluon has it open, and it writes
+/// nothing.
 fn print_agenda(days: i64) -> i32 {
     let home = std::env::var("HOME").unwrap_or_else(|_| ".".into());
     let dir = std::path::PathBuf::from(home).join(".tock").join("tock.ferrite");
@@ -4581,7 +4582,8 @@ fn print_agenda(days: i64) -> i32 {
         Err(e) => { eprintln!("tock: {e}"); return 1; }
     };
     let now = database::now_secs();
-    for e in db.get_events_in_range(now, now + days.max(1) * 86400).unwrap_or_default() {
+    let (from, to) = if days < 0 { (now + days * 86400, now) } else { (now, now + days.max(1) * 86400) };
+    for e in db.get_events_in_range(from, to).unwrap_or_default() {
         println!("{}", agenda_line(&e));
     }
     0
@@ -4620,7 +4622,7 @@ pub fn start(paint: bool) -> Option<App> {
         println!("  --subject TEXT      subject for --compose-to");
         println!("  --push-event FILE   import an ICS file and exit");
         println!("  --agenda [DAYS]     print the events from now on (30 days), one a line,");
-        println!("                      while tock or gluon runs");
+        println!("                      while tock or gluon runs; -DAYS prints the days before");
         println!();
         println!("Day / week / month / year views, sun, moon and planets, Google and Outlook");
         println!("sync. Drop .ics files in ~/.tock/incoming/ to import them.");
