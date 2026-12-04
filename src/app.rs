@@ -1811,6 +1811,17 @@ impl App {
         }
     }
 
+    /// Under gluon: the organizer, the guests and the title of one event,
+    /// for r at Home's agenda, which writes a mail about it. None when
+    /// the event is gone or has nobody to write to.
+    pub fn meeting(&self, id: i64, start: i64) -> Option<(String, Vec<String>, String)> {
+        let e = self.db.get_events_in_range(start, start + 1).unwrap_or_default()
+            .into_iter().find(|e| e.id == id && e.start_time == start)?;
+        let organizer = e.organizer.clone().unwrap_or_default();
+        let guests = sources::outlook::guest_addresses(e.attendees.as_ref());
+        (!organizer.is_empty() || !guests.is_empty()).then(|| (organizer, guests, e.title))
+    }
+
     /// Under gluon: the calendar on one event of its Home agenda, by the
     /// event's id and start (a repeating event has one id for every time).
     pub fn show_event(&mut self, id: i64, start: i64) {
