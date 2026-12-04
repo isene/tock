@@ -4620,7 +4620,7 @@ pub fn start(paint: bool) -> Option<App> {
         println!();
         println!("  --compose-to ADDR   open a compose window to ADDR (via kastrup)");
         println!("  --subject TEXT      subject for --compose-to");
-        println!("  --push-event FILE   import an ICS file and exit");
+        println!("  --push-event ID     push local event ID to its remote calendar and exit");
         println!("  --agenda [DAYS]     print the events from now on (30 days), one a line,");
         println!("                      while tock or gluon runs; -DAYS prints the days before");
         println!();
